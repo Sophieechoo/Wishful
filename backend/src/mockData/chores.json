@@ -1,0 +1,10 @@
+[
+  {
+    "chore_id": "98c2ae74-0d86-445a-b9b6-a13c72c9ec43",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "Clean room",
+    "reward_coins": 50,
+    "status": "approved"
+  }
+]

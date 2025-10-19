@@ -1,0 +1,35 @@
+{
+    "name": "wishful-backend",
+    "version": "1.0.0",
+    "description": "Serverless backend for wishful (family chores & rewards app)",
+    "type": "module",
+    "main": "src/handlers/index.js",
+    "scripts": {
+        "start": "sam local start-api",
+        "test": "jest",
+        "dev": "nodemon src/handlers/localServer.js"
+    },
+    "dependencies": {
+        "@aws-sdk/client-bedrock-runtime": "^3.913.0",
+        "@aws-sdk/client-dynamodb": "^3.913.0",
+        "@aws-sdk/lib-dynamodb": "^3.913.0",
+        "aws-sdk": "^2.1692.0",
+        "axios": "^1.12.2",
+        "body-parser": "^2.2.0",
+        "cors": "^2.8.5",
+        "dotenv": "^17.2.3",
+        "express": "^5.1.0",
+        "stripe": "^19.1.0",
+        "uuid": "^9.0.1"
+    },
+    "devDependencies": {
+        "jest": "^29.7.0",
+        "nodemon": "^3.1.10"
+    },
+    "directories": {
+        "lib": "lib"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC"
+}

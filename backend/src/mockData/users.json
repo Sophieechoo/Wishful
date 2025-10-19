@@ -1,0 +1,14 @@
+[
+  {
+    "user_id": "parent_001",
+    "name": "Mom",
+    "role": "parent",
+    "balance": 0
+  },
+  {
+    "user_id": "child_001",
+    "name": "Sophie",
+    "role": "child",
+    "balance": 20
+  }
+]

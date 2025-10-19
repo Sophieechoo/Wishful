@@ -1,0 +1,230 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Wishful Family Chore Management Backend
+
+Parameters:
+  StripeSecretKey:
+    Type: String
+    NoEcho: true
+    Description: Stripe secret key for payments
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: nodejs18.x
+    Environment:
+      Variables:
+        USERS_TABLE: !Ref UsersTable
+        CHORES_TABLE: !Ref ChoresTable
+        WISHLIST_TABLE: !Ref WishlistTable
+        TRANSACTIONS_TABLE: !Ref TransactionsTable
+        STRIPE_SECRET_KEY: !Ref StripeSecretKey
+        MODEL_ID: anthropic.claude-3-5-sonnet-20240620
+
+Resources:
+  # DynamoDB Tables
+  UsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: dev-wishful-users
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: user_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: user_id
+          KeyType: HASH
+
+  ChoresTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: dev-wishful-chores
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: chore_id
+          AttributeType: S
+        - AttributeName: parent_id
+          AttributeType: S
+        - AttributeName: child_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: chore_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: parent-index
+          KeySchema:
+            - AttributeName: parent_id
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+        - IndexName: child-index
+          KeySchema:
+            - AttributeName: child_id
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  WishlistTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: dev-wishful-wishlist
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: item_id
+          AttributeType: S
+        - AttributeName: child_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: item_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: child-index
+          KeySchema:
+            - AttributeName: child_id
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  TransactionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: dev-wishful-transactions
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: transaction_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: transaction_id
+          KeyType: HASH
+
+  # Lambda Functions
+  GetChoresFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers/choresHandler.getChores
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ChoresTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref UsersTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /chores
+            Method: get
+
+  CreateChoreFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers/choresHandler.createChore
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChoresTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /chores
+            Method: post
+
+  ApproveChoreFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers/choresHandler.approveChore
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChoresTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /chores/approve
+            Method: patch
+
+  CompleteChoreFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers/choresHandler.completeChore
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ChoresTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /chores/complete
+            Method: patch
+
+  GetBalanceFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers/usersHandler.getUserBalance
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref UsersTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /balance
+            Method: get
+
+  AddWishlistFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers/wishlistHandler.addWishlistItem
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WishlistTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /wishlist
+            Method: post
+
+  GetWishlistFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers/wishlistHandler.getWishlist
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref WishlistTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /wishlist
+            Method: get
+
+  RedeemItemFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers/wishlistHandler.redeemItem
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WishlistTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref UsersTable
+      Events:
+        Api:
+          Type: Api
+          Properties:
+            Path: /wishlist/redeem
+            Method: patch
+
+Outputs:
+  ApiUrl:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+    Export:
+      Name: dev-wishful-api-url
