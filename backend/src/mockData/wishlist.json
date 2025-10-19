@@ -1,9 +1,44 @@
 [
   {
-    "item_id": "ff8898f2-66be-4235-85b1-f5a9a6f41c09",
+    "id": "wish_001",
+    "item_id": "wish_001",
+    "child_id": "child_001",
+    "name": "Nintendo Switch Game",
+    "cost": 60,
+    "cost_coins": 60,
+    "status": "unredeemed",
+    "created_at": "2024-01-10T00:00:00.000Z"
+  },
+  {
+    "id": "wish_002",
+    "item_id": "wish_002",
+    "child_id": "child_001",
+    "name": "Art Supplies Set",
+    "cost": 25,
+    "cost_coins": 25,
+    "status": "unredeemed",
+    "created_at": "2024-01-12T00:00:00.000Z"
+  },
+  {
+    "id": "wish_003",
+    "item_id": "wish_003",
     "child_id": "child_001",
     "name": "Robux Gift Card",
-    "cost_coins": 30,
-    "status": "redeemed"
+    "cost": 15,
+    "cost_coins": 15,
+    "status": "redeemed",
+    "created_at": "2024-01-15T00:00:00.000Z",
+    "redeemed_at": "2025-10-19T16:59:11.247Z"
+  },
+  {
+    "id": "40a01e32-1a1b-4f15-a4b8-6b1d82174702",
+    "item_id": "9b04562f-1b40-4843-81a1-881e6a8a6650",
+    "child_id": "child_001",
+    "name": "Test Item",
+    "cost": 10,
+    "cost_coins": 10,
+    "status": "redeemed",
+    "created_at": "2025-10-19T16:58:16.734Z",
+    "redeemed_at": "2025-10-19T16:59:04.562Z"
   }
 ]

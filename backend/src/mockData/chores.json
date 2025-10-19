@@ -1,10 +1,57 @@
 [
   {
-    "chore_id": "98c2ae74-0d86-445a-b9b6-a13c72c9ec43",
+    "chore_id": "chore_001",
     "parent_id": "parent_001",
     "child_id": "child_001",
-    "title": "Clean room",
-    "reward_coins": 50,
-    "status": "approved"
+    "title": "Clean bedroom",
+    "reward_coins": 5,
+    "status": "approved",
+    "created_at": "2024-01-15T10:00:00.000Z",
+    "completed_at": "2024-01-15T15:30:00.000Z",
+    "approved_at": "2025-10-19T17:04:11.674Z"
+  },
+  {
+    "chore_id": "chore_002",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "Take out trash",
+    "reward_coins": 3,
+    "status": "approved",
+    "created_at": "2024-01-15T11:00:00.000Z",
+    "completed_at": "2025-10-19T17:04:59.291Z",
+    "approved_at": "2025-10-19T17:05:07.679Z"
+  },
+  {
+    "chore_id": "chore_005",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "Organize toys",
+    "reward_coins": 2,
+    "status": "approved",
+    "created_at": "2024-01-17T10:00:00.000Z",
+    "completed_at": "2025-10-19T17:05:00.605Z",
+    "approved_at": "2025-10-19T17:05:09.517Z"
+  },
+  {
+    "chore_id": "chore_003",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "Make bed",
+    "reward_coins": 3,
+    "status": "approved",
+    "created_at": "2024-01-16T08:00:00.000Z",
+    "completed_at": "2025-10-19T17:00:25.896Z",
+    "approved_at": "2025-10-19T17:04:07.034Z"
+  },
+  {
+    "chore_id": "chore_004",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "Water plants",
+    "reward_coins": 4,
+    "status": "approved",
+    "created_at": "2024-01-16T09:00:00.000Z",
+    "completed_at": "2025-10-19T17:00:57.191Z",
+    "approved_at": "2025-10-19T17:04:15.227Z"
   }
 ]

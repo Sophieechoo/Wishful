@@ -1,1 +1,31 @@
-[]
+[
+  {
+    "transaction_id": "txn_001",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "type": "chore_payment",
+    "amount": 5,
+    "description": "Chore payment: Clean bedroom",
+    "status": "completed",
+    "created_at": "2024-01-15T15:30:00.000Z"
+  },
+  {
+    "transaction_id": "txn_002",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "type": "chore_payment",
+    "amount": 3,
+    "description": "Chore payment: Make bed",
+    "status": "completed",
+    "created_at": "2024-01-16T08:30:00.000Z"
+  },
+  {
+    "transaction_id": "txn_003",
+    "parent_id": "parent_001",
+    "type": "funds_added",
+    "amount": 50,
+    "description": "Added funds to wallet",
+    "status": "completed",
+    "created_at": "2024-01-14T10:00:00.000Z"
+  }
+]

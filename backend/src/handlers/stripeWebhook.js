@@ -1,52 +1,93 @@
 /**
- * @fileoverview Stripe webhook handler for secure payment verification
+ * @fileoverview Stripe webhook handler for payment completion
  */
 
-import { getData, saveData } from "../utils/dbUtils.js";
-import Stripe from "stripe";
+import Stripe from 'stripe';
+import { v4 as uuidv4 } from 'uuid';
+import { getAllItems, getItem, putItem } from '../utils/dynamoUtils.js';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+
+const TABLES = {
+  USERS: 'dev-wishful-users',
+  CHORES: 'dev-wishful-chores',
+  TRANSACTIONS: 'dev-wishful-transactions'
+};
 
 /**
- * Handles Stripe webhook events for payment verification
- * @param {Object} req - Express request object
- * @param {Object} res - Express response object
+ * Handles Stripe webhook events
  */
-export const handleStripeWebhook = (req, res) => {
-  const sig = req.headers['stripe-signature'];
-  let event;
-
+export const handleStripeWebhook = async (event, context) => {
   try {
-    event = stripe.webhooks.constructEvent(req.body, sig, endpointSecret);
-  } catch (err) {
-    console.error('Webhook signature verification failed:', err.message);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
-  }
+    const sig = event.headers['stripe-signature'];
+    let stripeEvent;
 
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object;
-    
-    /**
-     * Extract child_id from session metadata or product name
-     */
-    const childId = session.metadata?.child_id || 
-                   session.display_items?.[0]?.custom?.description?.match(/for (\w+)/)?.[1];
-    
-    if (childId) {
-      const users = getData("users");
-      const child = users.find(u => u.user_id === childId);
-      
-      if (child) {
-        /** Convert amount from cents to dollars */
-        const amount = session.amount_total / 100;
-        child.balance = (child.balance || 0) + amount;
-        saveData("users", users);
-        
-        console.log(`✅ Payment verified: ${amount} coins added to ${childId}`);
-      }
+    try {
+      stripeEvent = stripe.webhooks.constructEvent(
+        event.body,
+        sig,
+        process.env.STRIPE_WEBHOOK_SECRET
+      );
+    } catch (err) {
+      console.error('Webhook signature verification failed:', err.message);
+      return {
+        statusCode: 400,
+        body: JSON.stringify({ error: 'Invalid signature' })
+      };
     }
-  }
 
-  res.json({ received: true });
+    if (stripeEvent.type === 'checkout.session.completed') {
+      const session = stripeEvent.data.object;
+      const { chore_id, child_id, amount } = session.metadata;
+
+      // Update chore status
+      const chore = await getItem(TABLES.CHORES, 'chore_id', chore_id);
+      if (chore) {
+        chore.status = 'approved';
+        chore.approved_at = new Date().toISOString();
+        await putItem(TABLES.CHORES, chore);
+      }
+
+      // Update balances
+      const child = await getItem(TABLES.USERS, 'user_id', child_id);
+      const parent = await getItem(TABLES.USERS, 'user_id', chore.parent_id);
+
+      if (child) {
+        child.balance = (child.balance || 0) + parseFloat(amount);
+        await putItem(TABLES.USERS, child);
+      }
+
+      if (parent) {
+        parent.balance = (parent.balance || 127) - parseFloat(amount);
+        await putItem(TABLES.USERS, parent);
+      }
+
+      // Log transaction
+      const transaction = {
+        transaction_id: uuidv4(),
+        chore_id: chore_id,
+        parent_id: chore.parent_id,
+        child_id: child_id,
+        amount: parseFloat(amount),
+        type: 'chore_payment',
+        status: 'completed',
+        stripe_session_id: session.id,
+        created_at: new Date().toISOString()
+      };
+      await putItem(TABLES.TRANSACTIONS, transaction);
+
+      console.log('✅ Payment processed successfully');
+    }
+
+    return {
+      statusCode: 200,
+      body: JSON.stringify({ received: true })
+    };
+  } catch (error) {
+    console.error('Webhook processing error:', error);
+    return {
+      statusCode: 500,
+      body: JSON.stringify({ error: 'Webhook processing failed' })
+    };
+  }
 };

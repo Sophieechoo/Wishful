@@ -77,3 +77,66 @@ body {
 .btn.primary:hover {
     background: white;
 }
+
+.view {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 30px 20px;
+    backdrop-filter: blur(10px);
+    text-align: center;
+}
+
+.view h2 {
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+}
+
+.stats {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.stat-card {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 15px;
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+.feature-list, .chore-list {
+    margin-bottom: 20px;
+}
+
+.feature-item, .chore-item {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 15px;
+    margin: 10px 0;
+    font-size: 1.1rem;
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 15px;
+    }
+    
+    .stats {
+        flex-direction: column;
+    }
+    
+    .logo {
+        font-size: 2rem;
+    }
+}
