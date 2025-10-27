@@ -15,7 +15,9 @@ export const WishlistPage = ({ onNavigate }) => {
     try {
       const response = await fetch('http://localhost:3002/api/wishlist');
       const data = await response.json();
-      setWishlist(data);
+      // Filter out redeemed items
+      const activeItems = data.filter(item => item.status !== 'redeemed');
+      setWishlist(activeItems);
     } catch (error) {
       console.error('Error fetching wishlist:', error);
     }
@@ -49,18 +51,34 @@ export const WishlistPage = ({ onNavigate }) => {
   };
 
   const redeemItem = async (itemId) => {
+    const item = wishlist.find(w => w.id === itemId);
+    console.log('🎁 Attempting to redeem:', { itemId, itemName: item?.name, itemCost: item?.cost, currentBalance: balance });
+    
     try {
       const response = await fetch('http://localhost:3002/api/wishlist/redeem', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ itemId })
       });
+      
+      const result = await response.json();
+      
       if (response.ok) {
+        console.log('✅ Item redeemed successfully:', result.message);
+        alert(`🎉 ${result.message}`);
         fetchWishlist();
         fetchBalance();
+      } else {
+        console.error('❌ Redeem failed:', result.error);
+        if (result.error === 'Not enough coins') {
+          alert(`💰 You need ${item?.cost - balance} more coins to redeem "${item?.name}"!`);
+        } else {
+          alert(`Failed to redeem item: ${result.error}`);
+        }
       }
     } catch (error) {
       console.error('Error redeeming item:', error);
+      alert('Network error occurred while redeeming item');
     }
   };
 
@@ -74,7 +92,11 @@ export const WishlistPage = ({ onNavigate }) => {
     return '🎁';
   };
 
-  const canAfford = (cost) => balance >= cost;
+  const canAfford = (cost) => {
+    const affordable = balance >= cost;
+    console.log(`💰 Can afford ${cost} coins? ${affordable} (balance: ${balance})`);
+    return affordable;
+  };
 
   return (
     <main className="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 min-h-screen p-4 md:p-6">
@@ -161,7 +183,7 @@ export const WishlistPage = ({ onNavigate }) => {
                   ${item.cost}
                 </div>
                 
-                {canAfford(item.cost) ? (
+                {canAfford(item.cost_coins || item.cost) ? (
                   <button
                     onClick={() => redeemItem(item.id)}
                     className="w-full bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 text-white py-4 rounded-2xl font-bold hover:shadow-2xl transform hover:scale-105 transition-all text-lg"

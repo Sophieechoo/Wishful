@@ -53,5 +53,104 @@
     "created_at": "2024-01-16T09:00:00.000Z",
     "completed_at": "2025-10-19T17:00:57.191Z",
     "approved_at": "2025-10-19T17:04:15.227Z"
+  },
+  {
+    "chore_id": "a268d828-1602-41ce-9fe8-fe9b55e712d7",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "clean room",
+    "reward_coins": 5,
+    "status": "approved",
+    "created_at": "2025-10-19T17:36:21.171Z",
+    "completed_at": "2025-10-19T17:36:30.054Z",
+    "approved_at": "2025-10-19T17:38:59.582Z"
+  },
+  {
+    "chore_id": "fd454b29-8d36-4a47-9512-de5aec254eac",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "clean room",
+    "reward_coins": 100,
+    "status": "approved",
+    "created_at": "2025-10-19T17:39:12.958Z",
+    "completed_at": "2025-10-19T17:39:26.626Z",
+    "approved_at": "2025-10-19T17:39:31.941Z"
+  },
+  {
+    "chore_id": "2bf98860-d805-4557-aeb0-adcee67eee85",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "clean room",
+    "reward_coins": 5,
+    "status": "approved",
+    "created_at": "2025-10-19T17:55:05.824Z",
+    "completed_at": "2025-10-19T17:55:17.627Z",
+    "approved_at": "2025-10-19T17:55:47.178Z"
+  },
+  {
+    "chore_id": "834d1f5c-6d40-4943-9b4c-60df45aa833b",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "Clean room",
+    "reward_coins": 5,
+    "status": "approved",
+    "created_at": "2025-10-19T17:58:55.139Z",
+    "completed_at": "2025-10-19T17:59:11.296Z",
+    "approved_at": "2025-10-19T17:59:19.701Z"
+  },
+  {
+    "chore_id": "f9164f1e-bad2-44cb-ae78-86ba054923ef",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "asdf",
+    "reward_coins": 3,
+    "status": "approved",
+    "created_at": "2025-10-19T21:10:14.615Z",
+    "completed_at": "2025-10-19T21:10:23.121Z",
+    "approved_at": "2025-10-19T21:10:28.676Z"
+  },
+  {
+    "chore_id": "905753c3-e26b-45d5-8c9c-13246928a165",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "cleean ",
+    "reward_coins": 3,
+    "status": "approved",
+    "created_at": "2025-10-19T21:23:35.995Z",
+    "completed_at": "2025-10-19T21:24:36.264Z",
+    "approved_at": "2025-10-19T21:24:46.422Z"
+  },
+  {
+    "chore_id": "9859c6f7-7c72-405d-93ab-03f02ea1632e",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "Clean room",
+    "reward_coins": 5,
+    "status": "approved",
+    "created_at": "2025-10-19T21:49:39.389Z",
+    "completed_at": "2025-10-19T21:50:05.603Z",
+    "approved_at": "2025-10-19T21:50:55.887Z"
+  },
+  {
+    "chore_id": "9e7636c4-fd6b-4053-b3ba-0976ed176cd1",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "Clean the room",
+    "reward_coins": 3,
+    "status": "approved",
+    "created_at": "2025-10-19T22:05:01.190Z",
+    "completed_at": "2025-10-19T22:06:05.678Z",
+    "approved_at": "2025-10-19T22:06:41.306Z"
+  },
+  {
+    "chore_id": "bc00e0f9-ab09-4134-aa14-e0f7bf2fd381",
+    "parent_id": "parent_001",
+    "child_id": "child_001",
+    "title": "Clean room",
+    "reward_coins": 5,
+    "status": "approved",
+    "created_at": "2025-10-19T22:14:15.408Z",
+    "completed_at": "2025-10-19T22:15:38.283Z",
+    "approved_at": "2025-10-19T22:15:51.399Z"
   }
 ]

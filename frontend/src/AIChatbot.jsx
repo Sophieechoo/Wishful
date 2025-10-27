@@ -1,95 +1,145 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 
 export const AIChatbot = ({ showChatbot, toggleChatbot, chatMessages, setChatMessages }) => {
   const [chatInput, setChatInput] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const messagesEndRef = useRef(null);
 
-  const generateAIResponse = (message) => {
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollTo({
+      top: messagesEndRef.current.scrollHeight,
+      behavior: 'smooth'
+    });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [chatMessages, isTyping]);
+
+  const generateAIResponse = async (message) => {
+    // Try to use the backend AI service first
+    try {
+      const response = await fetch('http://localhost:3002/api/ai-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          message: message,
+          user_id: 'parent_001'
+        })
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        return data.reply || generateFallbackResponse(message);
+      }
+    } catch (error) {
+      console.log('Backend AI unavailable, using enhanced fallback');
+    }
+    
+    // Enhanced fallback logic
+    return generateFallbackResponse(message);
+  };
+
+  const generateFallbackResponse = (message) => {
     const lowerMessage = message.toLowerCase();
     
-    // Extract age from various formats
-    const ageMatch = lowerMessage.match(/\b(\d+)\b/);
-    const age = ageMatch ? parseInt(ageMatch[1]) : null;
+    // Extract age and other context
+    const ageMatch = lowerMessage.match(/\b(\d+)\s*(?:year|yr|y\.?o\.?)?\s*old|age\s*(\d+)|\b(\d+)\s*(?:year|yr)/);
+    const age = ageMatch ? parseInt(ageMatch[1] || ageMatch[2] || ageMatch[3]) : null;
     
-    // More flexible keyword matching
-    const hasChoreKeywords = /chore|task|job|work|help|clean|organize|do/.test(lowerMessage);
-    const hasRewardKeywords = /reward|pay|money|dollar|fair|much|worth|allowance/.test(lowerMessage);
-    const hasMotivationKeywords = /motivat|reluctant|won't|refuse|lazy|don't want|hate|boring/.test(lowerMessage);
-    const hasAgeKeywords = /year|age|old|kid|child|teen/.test(lowerMessage);
+    // Enhanced keyword detection
+    const hasChoreKeywords = /chore|task|job|work|help|clean|organize|do|housework|responsibility/.test(lowerMessage);
+    const hasRewardKeywords = /reward|pay|money|dollar|fair|much|worth|allowance|earn|payment/.test(lowerMessage);
+    const hasMotivationKeywords = /motivat|reluctant|won't|refuse|lazy|don't want|hate|boring|struggle|difficult/.test(lowerMessage);
+    const hasTimeKeywords = /when|time|schedule|frequency|often|daily|weekly/.test(lowerMessage);
+    const hasDifficultyKeywords = /hard|easy|difficult|simple|complex|challenging/.test(lowerMessage);
     
-    // Handle specific questions and scenarios
-    if (lowerMessage.includes('10') && hasChoreKeywords) {
-      return "Perfect! For 10-year-olds, try: Vacuum their room ($4), Load dishwasher ($4), Take out trash ($3), Fold their laundry ($5), Clean bathroom sink ($4), Organize closet ($5). They can handle real responsibility!";
-    }
-    
-    if (lowerMessage.includes('7') && hasChoreKeywords) {
-      return "Great age! 7-year-olds can do: Make bed ($3), Set table ($3), Water plants ($3), Feed pets ($3), Sort toys ($2), Match socks ($2). Perfect for building good habits!";
-    }
-    
-    // General chore suggestions
-    if (hasChoreKeywords) {
-      if (age) {
-        if (age <= 5) return `For ${age}-year-olds: Put toys away ($1), Help set table ($2), Feed pets with help ($2), Sort colors ($1). Keep it simple and fun!`;
-        if (age <= 8) return `${age}-year-olds can handle: Make bed ($3), Clear table ($3), Water plants ($3), Organize backpack ($2), Simple dusting ($3).`;
-        if (age <= 12) return `Great age for responsibility! ${age}-year-olds: Vacuum room ($4), Load dishwasher ($4), Take out trash ($3), Fold laundry ($5), Clean mirrors ($3).`;
-        return `${age}-year-olds can do almost anything: Full laundry ($6), Clean bathrooms ($7), Mow lawn ($8), Cook meals ($6), Deep clean rooms ($7).`;
+    // Specific age-based responses with more detail
+    if (age && hasChoreKeywords) {
+      if (age <= 4) {
+        return `Perfect for ${age}-year-olds! 🌟\n\n• Put toys in bins ($1-2)\n• Help feed pets ($2)\n• Sort socks by color ($1)\n• Wipe low surfaces ($2)\n\nTip: Make it a game with songs and timers! At this age, focus on building habits rather than perfection.`;
       }
-      return "I'd love to suggest chores! What's your child's age? Different ages can handle different tasks and rewards.";
+      if (age <= 7) {
+        return `Great age for building responsibility! ${age}-year-olds can handle:\n\n• Make their bed ($3)\n• Set/clear table ($3)\n• Water plants ($2)\n• Match and fold socks ($3)\n• Organize backpack ($2)\n\nTip: Use visual checklists and celebrate completion with stickers or high-fives!`;
+      }
+      if (age <= 10) {
+        return `${age}-year-olds are ready for real responsibility! 💪\n\n• Vacuum their room ($4-5)\n• Load/unload dishwasher ($4)\n• Take out trash ($3)\n• Fold and put away laundry ($5)\n• Clean bathroom sink/mirror ($4)\n\nTip: They can follow multi-step instructions and take pride in quality work!`;
+      }
+      if (age <= 13) {
+        return `Excellent! ${age}-year-olds can handle complex tasks:\n\n• Complete laundry cycle ($6-7)\n• Clean entire bathroom ($7)\n• Vacuum multiple rooms ($6)\n• Prepare simple meals ($5-8)\n• Organize closets/drawers ($5)\n\nTip: Give them ownership of specific areas and let them develop their own systems!`;
+      }
+      return `${age}-year-olds can do almost adult-level work! 🏆\n\n• Deep clean rooms ($8-10)\n• Yard work/mowing ($10-15)\n• Meal planning & cooking ($8-12)\n• Car washing ($10)\n• Home maintenance tasks ($8-15)\n\nTip: Treat them as partners in household management!`;
     }
     
-    // Reward questions
+    // Reward calculation questions
     if (hasRewardKeywords) {
       if (age) {
-        if (age <= 6) return `For ${age}-year-olds, $1-2 per chore is fair. Focus more on praise and stickers than money at this age!`;
-        if (age <= 9) return `${age}-year-olds typically earn $2-4 per chore. Consider their effort and time spent!`;
-        if (age <= 12) return `Fair range for ${age}-year-olds is $3-6 per chore, depending on difficulty and time required.`;
-        return `Teens can earn $4-8+ per chore. They can handle bigger tasks that deserve better pay!`;
+        const baseRate = age <= 5 ? '$1-2' : age <= 8 ? '$2-4' : age <= 12 ? '$3-6' : '$5-10+';
+        return `For ${age}-year-olds, I recommend ${baseRate} per chore. 💰\n\nFactors to consider:\n• Time required (15 min = $3-4)\n• Difficulty level\n• Your family budget\n• Local allowance standards\n\nRemember: The goal is teaching responsibility, not just payment!`;
       }
-      return "Rewards depend on age and task difficulty. What age child are we talking about? I can suggest fair amounts!";
+      return "Reward amounts depend on several factors! 🤔\n\n• Child's age and abilities\n• Time and effort required\n• Complexity of the task\n• Your family's budget\n\nWhat's your child's age? I can give you specific recommendations!";
     }
     
-    // Motivation issues
+    // Motivation and resistance issues
     if (hasMotivationKeywords) {
-      return "Try these tricks: Play their favorite music, set a timer for races, let them choose between 2-3 chores, make a colorful chart, celebrate wins with high-fives, and start with just 5 minutes. What specific issue are you facing?";
+      return "Dealing with chore resistance? Here are proven strategies: 🎯\n\n🎵 Play energetic music\n⏰ Use timers for 'beat the clock' games\n🎨 Let them choose from 2-3 options\n📊 Create visual progress charts\n🎉 Celebrate small wins immediately\n👥 Work alongside them initially\n🏆 Set up achievement levels\n\nWhat specific resistance are you seeing? I can give more targeted advice!";
     }
     
-    // Age-specific responses
-    if (age && hasAgeKeywords) {
-      return `${age} is a wonderful age for learning responsibility! Would you like chore ideas, reward suggestions, or motivation tips for your ${age}-year-old?`;
+    // Timing and scheduling questions
+    if (hasTimeKeywords) {
+      return "Great question about timing! ⏰\n\n🌅 **Best times:**\n• After school (energy boost)\n• Weekend mornings\n• Before fun activities\n\n📅 **Frequency tips:**\n• Daily: Simple tasks (bed, dishes)\n• Weekly: Bigger jobs (vacuum, laundry)\n• Monthly: Deep cleaning\n\n🎯 **Pro tip:** Link chores to existing routines for automatic habits!";
     }
     
-    // Common questions
-    if (/how|what|when|where|why/.test(lowerMessage)) {
-      if (lowerMessage.includes('start')) return "Start with 1-2 simple chores and build up gradually. Even 3-year-olds can put toys away!";
-      if (lowerMessage.includes('often')) return "Daily chores build habits best, but 2-3 times per week works too. Consistency matters more than frequency!";
-      return "I can help with chore planning! What specifically would you like to know about chores, rewards, or motivation?";
+    // Difficulty assessment
+    if (hasDifficultyKeywords) {
+      return "Let me help you match difficulty to ability! 🎯\n\n**Easy (5-10 min):** Sorting, wiping, organizing\n**Medium (15-20 min):** Vacuuming, dishes, laundry folding\n**Hard (30+ min):** Deep cleaning, meal prep, yard work\n\nWhat specific task are you wondering about? I can break it down by age!";
     }
     
-    // Greetings
-    if (/^(hi|hello|hey|good morning|good afternoon)/.test(lowerMessage)) {
-      return "Hi! I'm your chore assistant. I can suggest age-appropriate tasks, fair rewards, and motivation tips. What can I help you with?";
+    // Greetings with more personality
+    if (/^(hi|hello|hey|good morning|good afternoon|sup|yo)/.test(lowerMessage)) {
+      const greetings = [
+        "Hey there! 👋 I'm your family's chore coach! Ready to turn household tasks into fun achievements?",
+        "Hello! 🌟 I'm here to help make chores work better for your family. What's your biggest challenge?",
+        "Hi! 🎯 I specialize in age-appropriate chores and fair rewards. How can I help today?"
+      ];
+      return greetings[Math.floor(Math.random() * greetings.length)];
     }
     
-    // Thanks
-    if (/thank|thanks|appreciate/.test(lowerMessage)) {
-      return "You're so welcome! I love helping families make chores work better. Need anything else?";
+    // Thanks responses
+    if (/thank|thanks|appreciate|helpful/.test(lowerMessage)) {
+      return "You're so welcome! 😊 I love helping families succeed with chores. Got any other questions? I'm here to help make household management easier!";
     }
     
-    // Yes/No responses
-    if (/^(yes|yeah|yep|sure|ok|okay)/.test(lowerMessage)) {
-      return "Great! What would you like to know more about - specific chore ideas, reward amounts, or motivation strategies?";
+    // General chore questions
+    if (hasChoreKeywords && !age) {
+      return "I'd love to help with chore planning! 🏠\n\nTo give you the best suggestions, could you tell me:\n• Your child's age?\n• Any specific areas they need help with?\n• Current challenges you're facing?\n\nI can suggest perfect tasks and fair rewards!";
     }
     
-    // Default conversational response
-    return "I'm here to help with all things chores! I can suggest tasks by age, recommend fair rewards, share motivation tips, or answer specific questions. What's on your mind?";
+    // Default with more engagement
+    return "I'm your family chore expert! 🏆 I can help with:\n\n🎯 Age-appropriate task suggestions\n💰 Fair reward calculations\n🎵 Motivation strategies\n📅 Scheduling tips\n🏅 Building responsibility\n\nWhat would you like to explore first?";
   };
   
-  const sendChatMessage = (message) => {
+  const sendChatMessage = async (message) => {
     setChatMessages(prev => [...prev, { type: 'user', text: message }]);
+    setIsTyping(true);
     
-    setTimeout(() => {
-      const response = generateAIResponse(message);
-      setChatMessages(prev => [...prev, { type: 'ai', text: response }]);
-    }, 800);
+    try {
+      const response = await generateAIResponse(message);
+      
+      // Simulate typing delay for better UX
+      setTimeout(() => {
+        setChatMessages(prev => [...prev, { type: 'ai', text: response }]);
+        setIsTyping(false);
+      }, 1200);
+    } catch (error) {
+      setTimeout(() => {
+        setChatMessages(prev => [...prev, { 
+          type: 'ai', 
+          text: "I'm having a moment! 😅 Could you try asking that again?" 
+        }]);
+        setIsTyping(false);
+      }, 800);
+    }
   };
 
   const handleChatSubmit = (e) => {
@@ -115,18 +165,32 @@ export const AIChatbot = ({ showChatbot, toggleChatbot, chatMessages, setChatMes
             </div>
           </div>
           
-          <div className="flex-1 p-4 overflow-y-auto space-y-3">
+          <div className="flex-1 p-4 overflow-y-auto space-y-3" ref={messagesEndRef}>
             {chatMessages.map((msg, index) => (
               <div key={index} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-xs p-3 rounded-lg ${
+                <div className={`max-w-xs p-3 rounded-lg shadow-sm ${
                   msg.type === 'user' 
-                    ? 'bg-blue-500 text-white' 
-                    : 'bg-gray-100 text-gray-800'
+                    ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white' 
+                    : 'bg-white text-gray-800 border border-gray-200'
                 }`}>
-                  {msg.text}
+                  <div className="whitespace-pre-line text-sm leading-relaxed">
+                    {msg.text}
+                  </div>
                 </div>
               </div>
             ))}
+            {isTyping && (
+              <div className="flex justify-start">
+                <div className="bg-white text-gray-800 border border-gray-200 p-3 rounded-lg shadow-sm">
+                  <div className="flex space-x-1">
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.1s'}}></div>
+                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{animationDelay: '0.2s'}}></div>
+                  </div>
+                </div>
+              </div>
+            )}
+            <div ref={messagesEndRef} />
           </div>
           
           <div className="p-4 border-t">
@@ -140,35 +204,40 @@ export const AIChatbot = ({ showChatbot, toggleChatbot, chatMessages, setChatMes
               />
               <button
                 type="submit"
-                className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors"
+                disabled={isTyping}
+                className="bg-gradient-to-r from-blue-500 to-purple-500 text-white px-4 py-2 rounded-lg hover:from-blue-600 hover:to-purple-600 transition-all transform hover:scale-105 disabled:opacity-50 disabled:transform-none font-medium"
               >
-                Send
+                {isTyping ? '...' : 'Send'}
               </button>
             </form>
             <div className="grid grid-cols-2 gap-1">
               <button
-                onClick={() => sendChatMessage('Chores for 10 year old')}
-                className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs hover:bg-blue-200 transition-colors"
+                onClick={() => sendChatMessage('Chores for my 8 year old')}
+                className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs hover:bg-blue-200 transition-colors font-medium"
+                disabled={isTyping}
               >
-                Age 10 ideas
+                🎯 Age 8 ideas
               </button>
               <button
-                onClick={() => sendChatMessage('How much should I pay?')}
-                className="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs hover:bg-purple-200 transition-colors"
+                onClick={() => sendChatMessage('Fair rewards for chores?')}
+                className="bg-purple-100 text-purple-800 px-2 py-1 rounded text-xs hover:bg-purple-200 transition-colors font-medium"
+                disabled={isTyping}
               >
-                Fair pay
+                💰 Fair rewards
               </button>
               <button
-                onClick={() => sendChatMessage('My kid refuses to help')}
-                className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs hover:bg-green-200 transition-colors"
+                onClick={() => sendChatMessage('My child won\'t do chores')}
+                className="bg-green-100 text-green-800 px-2 py-1 rounded text-xs hover:bg-green-200 transition-colors font-medium"
+                disabled={isTyping}
               >
-                Won't help
+                🎵 Motivation tips
               </button>
               <button
-                onClick={() => sendChatMessage('When should kids start chores?')}
-                className="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs hover:bg-orange-200 transition-colors"
+                onClick={() => sendChatMessage('Best time for chores?')}
+                className="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs hover:bg-orange-200 transition-colors font-medium"
+                disabled={isTyping}
               >
-                When to start
+                ⏰ Timing advice
               </button>
             </div>
           </div>

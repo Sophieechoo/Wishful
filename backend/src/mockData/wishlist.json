@@ -16,8 +16,9 @@
     "name": "Art Supplies Set",
     "cost": 25,
     "cost_coins": 25,
-    "status": "unredeemed",
-    "created_at": "2024-01-12T00:00:00.000Z"
+    "status": "redeemed",
+    "created_at": "2024-01-12T00:00:00.000Z",
+    "redeemed_at": "2025-10-19T17:56:02.023Z"
   },
   {
     "id": "wish_003",
@@ -40,5 +41,70 @@
     "status": "redeemed",
     "created_at": "2025-10-19T16:58:16.734Z",
     "redeemed_at": "2025-10-19T16:59:04.562Z"
+  },
+  {
+    "id": "72bab327-73dd-4863-965b-190733275088",
+    "item_id": "04f53306-65c5-4c4a-99ab-afaa2225fc3c",
+    "child_id": "child_001",
+    "name": "Robux",
+    "cost": 100,
+    "cost_coins": 100,
+    "status": "redeemed",
+    "created_at": "2025-10-19T17:36:39.363Z",
+    "redeemed_at": "2025-10-19T17:39:46.004Z"
+  },
+  {
+    "id": "fde04e3d-1129-4856-a10d-6d6a9a567217",
+    "item_id": "31435706-c064-49e5-88c3-19cb445917b8",
+    "child_id": "child_001",
+    "name": "Concert",
+    "cost": 50,
+    "cost_coins": 50,
+    "status": "unredeemed",
+    "created_at": "2025-10-19T17:55:34.747Z"
+  },
+  {
+    "id": "b8f43345-f3cd-42f5-8eda-83d76f6cd425",
+    "item_id": "dcd996cc-bb65-493f-978f-8384eefa27e0",
+    "child_id": "child_001",
+    "name": "Icecream",
+    "cost": 5,
+    "cost_coins": 5,
+    "status": "redeemed",
+    "created_at": "2025-10-19T17:59:34.179Z",
+    "redeemed_at": "2025-10-19T17:59:37.470Z"
+  },
+  {
+    "id": "14896df3-4547-489a-afc5-8ed82b62816f",
+    "item_id": "da54b136-952a-4d08-a65e-e5015614a1e4",
+    "child_id": "child_001",
+    "name": "ice cream",
+    "cost": 5,
+    "cost_coins": 5,
+    "status": "redeemed",
+    "created_at": "2025-10-19T21:50:26.996Z",
+    "redeemed_at": "2025-10-19T21:50:38.846Z"
+  },
+  {
+    "id": "bfb86ebe-d417-4b52-b8ad-73718bd8b251",
+    "item_id": "f406fc38-37f5-4998-baee-35dddaa841f1",
+    "child_id": "child_001",
+    "name": "icecream",
+    "cost": 5,
+    "cost_coins": 5,
+    "status": "redeemed",
+    "created_at": "2025-10-19T22:06:23.345Z",
+    "redeemed_at": "2025-10-19T22:06:29.483Z"
+  },
+  {
+    "id": "24a2fd33-2269-445c-8514-2e5c2902b904",
+    "item_id": "f0a6da5b-e902-4e2d-b247-d324646f7795",
+    "child_id": "child_001",
+    "name": "ice cream",
+    "cost": 2,
+    "cost_coins": 2,
+    "status": "redeemed",
+    "created_at": "2025-10-19T22:15:12.846Z",
+    "redeemed_at": "2025-10-19T22:15:25.454Z"
   }
 ]

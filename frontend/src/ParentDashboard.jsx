@@ -54,7 +54,7 @@ export const ParentDashboard = ({ onNavigate }) => {
     setShowChatbot(!showChatbot);
     if (!showChatbot && chatMessages.length === 0) {
       setChatMessages([
-        { type: 'ai', text: 'Hi! I\'m your AI assistant. I can help you create age-appropriate chores and suggest fair rewards. What would you like help with?' }
+        { type: 'ai', text: 'Hey there! 👋 I\'m your family chore expert! I can help you:\n\n🎯 Create age-appropriate chores\n💰 Calculate fair rewards\n🎵 Find motivation strategies\n📅 Plan chore schedules\n\nWhat\'s your biggest chore challenge right now?' }
       ]);
     }
   };

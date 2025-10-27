@@ -71,18 +71,13 @@ export const WalletPage = ({ onNavigate }) => {
       </button>
 
       <div className="max-w-4xl mx-auto pt-16">
-        {/* Wallet Header */}
-        <div className="text-center mb-8 animate-fade-in">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">Family Wallet 💳</h1>
-          <p className="text-gray-600">Manage your family's allowance funds</p>
-        </div>
+       
 
         {/* Balance Card */}
-        <div className="bg-gradient-to-r from-green-400 to-blue-500 rounded-3xl p-8 shadow-xl mb-8 text-white animate-fade-in" style={{animationDelay: '0.2s'}}>
+        <div className="bg-gradient-to-r from-green-400 to-blue-500 rounded-3xl shadow-xl text-white animate-fade-in" style={{animationDelay: '0.2s'}}>
           <div className="text-center">
-            <h2 className="text-2xl font-bold mb-4">Current Balance</h2>
-            <p className="text-6xl font-bold mb-4">${balance}</p>
-            <p className="text-green-100">Available for chore payments</p>
+            <h2 className="text-xl font-bold mb-4">Current Balance: ${balance}</h2>
+            {/* <p className="text-2xl font-bold mb-4">${balance}</p> */}
           </div>
         </div>
 
